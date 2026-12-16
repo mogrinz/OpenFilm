@@ -1,0 +1,66 @@
+name: Build and check Windows x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['releases/v1.0.0-rc.17.md']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y msitools
+          python -m pip install ziglang==0.13.0
+          export PATH="$(python -c 'import ziglang, pathlib; print(pathlib.Path(ziglang.__file__).parent)'):$PATH"
+          python build-tools/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+  test:
+    needs: build
+    runs-on: windows-2022
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: dist
+      - shell: pwsh
+        run: |
+          $zip = Get-Item dist/*.zip
+          $expected = (Get-Content dist/SHA256SUMS.txt -First 1).Split(' ')[0]
+          if ((Get-FileHash $zip.FullName).Hash -ne $expected) { throw "Checksum mismatch" }
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath 'Windows test'
+          & '.\Windows test\OpenFilm-135i\Check-OpenFilm.bat' --ci
+          if ($LASTEXITCODE -ne 0) { throw "Offline check failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenFilm-Windows-x64-checked
+          path: dist/
+  draft:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: OpenFilm-Windows-x64-checked
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0-rc.17 --draft --prerelease --target "$GITHUB_SHA" --title "OpenFilm 135i 1.0 RC17" --notes-file releases/v1.0.0-rc.17.md dist/*.zip dist/SHA256SUMS.txt

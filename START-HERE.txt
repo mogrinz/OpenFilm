@@ -1,0 +1,25 @@
+OpenFilm 135i  |  1.0 RC17  |  Windows x64 preview
+
+1. Extract the entire ZIP to a writable local folder. Keep app and runtime beside OpenFilm.exe.
+2. For a first test, double-click Check-OpenFilm.bat. It checks the installation
+   without contacting the scanner. Expect a final PASS. Simulated scanner
+   messages during this check are normal.
+3. Use the Plustek OpticFilm 135i with its working Windows USB scanner driver.
+   This ZIP does not install a USB driver. Close other scanning programs.
+4. Double-click OpenFilm.exe. Pick a destination, base name and the number
+   of consecutive occupied slots starting at slot 1. Set the film type.
+5. Try 3600 DPI, JPEG, infrared off. Click Scan and follow the tray prompt.
+   Wait for release before removing the holder. Never force a latched tray.
+   Cancel can take until the end of an active sweep. Wait for the saved count.
+
+No separate Python installation is required. This preview is unsigned.
+OpenFilm is an independent project, unaffiliated with Plustek.
+
+Default scans     %USERPROFILE%\Pictures\OpenFilm
+Settings          %LOCALAPPDATA%\OpenFilm135i
+Diagnostic logs   Beside OpenFilm.exe in the extracted folder
+
+For help, keep the log and the application version. Logs can include personal
+folder names and device identifiers. Review them before sharing publicly.
+To uninstall, close the program and delete the extracted program folder.
+Move any photos you chose to save inside that folder first.
