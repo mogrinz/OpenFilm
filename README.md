@@ -24,6 +24,9 @@ Darkroom works with photos from any source, including scans from other software 
 
 1. On Windows x64, make sure the 135i is recognized by Windows and has a working USB scanner driver. Close other scanner software.
 2. On the [Releases page](https://github.com/mogrinz/OpenFilm/releases), choose the **Windows-x64.zip** asset. Extract the whole folder to a writable location. Keep the app and runtime folders beside the executable. No separate Python installation is needed.
+
+   > **Windows SmartScreen** may flag `OpenFilm.exe` as an unrecognized app because this release is unsigned. Before running it, compare the ZIP’s SHA-256 hash with `SHA256SUMS.txt` on the same GitHub release. If the hashes differ, stop. If they match and you trust the source, select **More info** → **Run anyway** if Windows offers that option.
+
 3. Run **Check-OpenFilm.bat** for a first-time offline check. It should finish with a PASS. Double-click **OpenFilm.exe**.
 4. Select an output folder and a base filename. Choose color or black-and-white negatives and the number of frames. Try **3600 DPI**, **JPEG**, infrared off for your first strip.
 5. Fill consecutive slots starting at **slot 1**. The frame count includes every selected slot, even an empty one. Click **Scan**, follow the insertion prompt and wait for release before removing the holder. Never force a latched holder.
