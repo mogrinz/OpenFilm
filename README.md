@@ -10,7 +10,15 @@ I wanted to spend less time waiting between negatives. Other scanning software I
 
 Three four-frame jobs on my Windows PC took **110 to 111 seconds each**, including export, at 3600 DPI with JPEG output and infrared off. That is about 28 seconds per negative.
 
-In separate six-slot tests at 3600 DPI, I timed another application at 12 minutes 5 seconds and logged an OpenFilm job at 2 minutes 50 seconds. That works out to roughly **4.25× the throughput per selected slot** in those runs. The first test included two empty slots. The OpenFilm run saved six JPEGs plus original TIFFs. Film, output settings and timing methods differed, so this is a personal comparison. Your results will vary.
+In separate six-slot tests at 3600 DPI, I timed another application at 12 minutes 5 seconds and logged an OpenFilm job at 2 minutes 50 seconds. That works out to roughly **4.25× the throughput per selected slot** in those runs.
+
+## Post-Processing
+
+I’ve kept processing in OpenFilm 135i to the basics. For JPEGs and positive TIFFs, OpenFilm converts the negative to a positive, adjusts contrast and balances color. JPEGs get a light crop. If you prefer to do the conversion yourself, choose **TIFF (Original Negative)** to keep the full frame.
+
+For editing after the scan, I’m developing a separate app called **OpenFilm-Darkroom**. It uses an open AI model to estimate which photos need to be rotated or flipped and can apply those corrections automatically. I’m also exploring AI-powered dust and scratch removal and other image enhancements.
+
+Darkroom works with photos from any source, including scans from other software and pictures from digital cameras. I’ll add a download link here when it’s ready.
 
 ## Start scanning
 
