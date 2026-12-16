@@ -41,7 +41,7 @@ Darkroom works with photos from any source, including scans from other software 
 - Choose 600, 1200, 2400, 3600 or 7200 DPI. Six-frame 7200 DPI jobs need more memory and temporary disk space and have limited testing.
 - Infrared dust cleanup is optional for compatible color negatives and disabled for black-and-white.
 - A new base name starts at 0001 when unused. Check the next filename before scanning.
-- Cancel can wait for the current sweep to finish. Keep the holder in place until released. Completed files may be retained.
+- Clicking Cancel does not abort the current movement of the tray (which must complete for technical reasons). It prevents processing additional negatives after clicking. Any currently processed negatives are still saved.
 
 ## Files and troubleshooting
 
