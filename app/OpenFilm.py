@@ -18,9 +18,9 @@ from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
-from openfilm_rc17 import VERSION
-from openfilm_rc17.output import FORMATS, progressive_output
-from openfilm_rc17.recovery import (
+from openfilm import VERSION
+from openfilm.output import FORMATS, progressive_output
+from openfilm.recovery import (
     EXPECTED,
     EXPECTED_ZERO,
     MOTOR_SHA,
@@ -33,15 +33,15 @@ ROOT = Path(__file__).resolve().parent
 
 
 def load_engine():
-    backend = ROOT / "OpenFilm-Native-RC17.py"
+    backend = ROOT / "OpenFilm-Native.py"
     if (
         hashlib.sha256(backend.read_bytes()).hexdigest()
-        != "52aa2178ee4da3f51cfbac096c1fcdb15c5f0cac2a797557fe6255437c9a54dc"
+        != "68a41f548533e4cb030cd7badf9291172141d425dcd5a2b3ce3aa5c29a762eb1"
     ):
-        raise RuntimeError("Re-extract the complete RC17 update. The scanner engine does not match.")
-    spec = importlib.util.spec_from_file_location("openfilm_native_rc17", backend)
+        raise RuntimeError("Re-extract the complete 1.0 package. The scanner engine does not match.")
+    spec = importlib.util.spec_from_file_location("openfilm_native_1_0", backend)
     if spec is None or not spec.loader:
-        raise RuntimeError("OpenFilm-Native-RC17.py is required beside this file")
+        raise RuntimeError("OpenFilm-Native.py is required beside this file")
     engine = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = engine
     spec.loader.exec_module(engine)
@@ -292,7 +292,7 @@ class Worker:
 
     def run(self):
         e = self.e
-        logpath = LOGS / ("native-rc17-gui-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".log")
+        logpath = LOGS / ("native-1_0-gui-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".log")
         try:
             with logpath.open("x", encoding="utf-8") as f:
                 stream = LogStream(self.events, f)

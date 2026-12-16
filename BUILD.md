@@ -15,6 +15,6 @@ The offline check uses simulated hardware and synthetic pixels. It works with th
 
 ## Portable distribution
 
-The Windows workflow assembles the portable ZIP on Linux, then verifies its checksum and runs the extracted offline check on a Windows runner. A maintainer can run the workflow manually to get a checked artifact. A release draft requires a final review and hardware test before publication.
+The Windows workflow assembles the portable ZIP on Linux, then verifies its checksum and runs the extracted offline check on a Windows runner. A maintainer can run the workflow manually to get a checked artifact. The 1.0 release workflow publishes the ZIP and its SHA-256 checksum after the Windows check succeeds on the release commit. Manual builds only create artifacts.
 
 For a local Linux build install Python 3.12, pip, msitools and Zig 0.13.0 on PATH. Run `python build-tools/build.py`. The script downloads hash-checked runtime inputs to .cache and writes the ZIP and SHA256SUMS.txt to dist. The tested x64 filter DLL is included. See [filter rebuild instructions](build-tools/COLOR.md).

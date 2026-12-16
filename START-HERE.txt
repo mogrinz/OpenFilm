@@ -1,4 +1,4 @@
-OpenFilm 135i  |  1.0 RC17  |  Windows x64 preview
+OpenFilm 135i  |  1.0  |  Windows x64
 
 1. Extract the entire ZIP to a writable local folder. Keep app and runtime beside OpenFilm.exe.
 2. For a first test, double-click Check-OpenFilm.bat. It checks the installation
@@ -12,7 +12,11 @@ OpenFilm 135i  |  1.0 RC17  |  Windows x64 preview
    Wait for release before removing the holder. Never force a latched tray.
    Cancel can take until the end of an active sweep. Wait for the saved count.
 
-No separate Python installation is required. This preview is unsigned.
+At 7200 DPI, OpenFilm captures the entire strip and attempts automatic
+ejection before processing images. Wait for the saved count before starting
+another job. Cancel during acquisition skips all exports for this strip.
+
+No separate Python installation is required. This release is unsigned.
 OpenFilm is an independent project, unaffiliated with Plustek.
 
 Default scans     %USERPROFILE%\Pictures\OpenFilm

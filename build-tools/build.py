@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory() as td:
     for name in ('LICENSE','START-HERE.txt','THIRD-PARTY.md'):
         shutil.copyfile(name,folder/name)
     (folder/'Check-OpenFilm.bat').write_bytes(Path('Check-OpenFilm.bat').read_text().replace('\n','\r\n').encode())
-    dest=out/'OpenFilm-135i-1.0-RC17-Windows-x64.zip'
+    dest=out/'OpenFilm-135i-1.0-Windows-x64.zip'
     with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
         for p in sorted(folder.rglob('*')):
             if p.is_file():z.write(p,p.relative_to(temp))

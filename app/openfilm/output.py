@@ -150,6 +150,7 @@ def progressive_output(engine, work, output, base, events, control, fmt="JPEG"):
         span=None,
         slot=None,
         dual_sensor=False,
+        live_scan=False,
     ):
         if Path(directory).resolve() != work.resolve() or prefix != base or rotate:
             raise ValueError("Unexpected output parameters")
@@ -177,7 +178,7 @@ def progressive_output(engine, work, output, base, events, control, fmt="JPEG"):
                 raise RuntimeError("Cancelled JPEG could not be verified. Master retained.")
             return stem
         files, data = cached or export_frame(
-            stem, arr, negative, film, gamma, dpi, fmt, center, span, control, dual_sensor=dual_sensor
+            stem, arr, negative, film, gamma, dpi, fmt, center, span, control, dual_sensor=dual_sensor, live_scan=live_scan
         )
         if not files:
             return stem

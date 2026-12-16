@@ -10,12 +10,12 @@ if (RUNTIME/'tcl').is_dir():
 sys.dont_write_bytecode=True
 
 def check(gui):
-    print('OpenFilm 135i RC17 | offline package check | no scanner access')
+    print('OpenFilm 135i 1.0 | offline package check | no scanner access')
     import win_backend
     import tkinter as tk
     from PIL import Image, ImageTk
     import tifffile
-    from openfilm_rc17 import imaging, accelerator, infrared
+    from openfilm import imaging, accelerator, infrared
     from concurrent.futures import ThreadPoolExecutor
     from types import SimpleNamespace
     e=gui['load_engine']()
@@ -48,7 +48,7 @@ def check(gui):
     print('PASS offline checks. USB and scanner hardware remain untested.')
 
 def main():
-    gui=runpy.run_path(str(APP/'OpenFilm-RC17.py'))
+    gui=runpy.run_path(str(APP/'OpenFilm.py'))
     if sys.argv[1:]==['--check']:
         check(gui)
     elif not sys.argv[1:]:

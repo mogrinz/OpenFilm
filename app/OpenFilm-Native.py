@@ -1150,6 +1150,47 @@ def load_geometry(ops):
                 moves.append((regs[2], (regs[0x3d]<<16)|(regs[0x3e]<<8)|regs[0x3f]))
     return moves
 
+class ReadTiming:
+    """Only the scanner thread writes samples. Defer logging until motion ends."""
+    def __init__(self):
+        self.start=self.window=time.perf_counter()
+        self.cpu=time.process_time()
+        self.cores=os.cpu_count() or 1
+        self.last=None
+        self.samples=[]
+        self.reset()
+
+    def reset(self):
+        self.n=self.gaps=self.slow=self.total=0
+        self.gap=self.wait=self.write=0.0
+
+    def record(self,before,after,size):
+        gap=0 if self.last is None else before-self.last
+        self.last=after
+        self.n+=1
+        self.total+=size
+        self.gap=max(self.gap,gap)
+        self.wait=max(self.wait,after-before)
+        self.gaps+=gap>=0.05
+        self.slow+=after-before>=0.25
+        if after-self.window>=5:self.sample(after)
+
+    def sample(self,now):
+        cpu=time.process_time()
+        elapsed=max(now-self.window,1e-6)
+        self.samples.append((now-self.start,self.n,self.total/elapsed/1e6,
+            100*(cpu-self.cpu)/elapsed/self.cores,self.gap*1000,self.wait*1000,
+            self.write*1000,self.gaps,self.slow))
+        self.cpu=cpu
+        self.window=now
+        self.reset()
+
+    def report(self):
+        print('7200 timing from first image chunk, ~5s intervals: end_s reads MB/s OpenFilm_CPU_pct max_gap_ms max_read_ms max_sink_ms gaps>=50ms reads>=250ms')
+        for row in self.samples:
+            print('USB7200 %.2f %d %.2f %.1f %.2f %.2f %.2f %d %d'%row)
+
+
 class EngineTransport:
     """Adapt native usbscan I/O to upstream's guarded PyUSB-shaped device.
 
@@ -1157,6 +1198,7 @@ class EngineTransport:
     scope. No USB detach/configure/reset, no retries. A failed acquisition
     must not be followed by our old normal eject sequence.
     """
+    timing=None
     idVendor=0x07b3;idProduct=0x1436;bus=address=0
     def __init__(self, raw):
         self.raw=raw;self.stage='preparation';self.bytes_in=0;self.read_count=0
@@ -1193,7 +1235,10 @@ class EngineTransport:
         if len(result)!=data_or_wLength:raise RuntimeError('Short control IN')
         return result
     def read(self,endpoint,size_or_buffer,timeout=None):
+        watch=self.timing if endpoint==0x81 else None
+        if watch is not None:before=time.perf_counter()
         data=self.raw.read(endpoint,size_or_buffer,timeout=timeout)
+        if watch is not None:watch.record(before,time.perf_counter(),len(data))
         if endpoint==0x81:
             # The upstream read operations represent exact captured chunks.
             # Never silently concatenate a short block into calibration data.
@@ -1774,15 +1819,15 @@ def run_engine(mod,seq,mode,stem,*,film="color",gamma=2.2,rotate=0,keep_negative
                 previous=getattr(getattr(seq,'wait_control',None),'last_rgb_success',None)
                 trial=warm and mode=='scan' and stream is not None and film=='color' and not job_cancel_requested(seq)
                 selected=startup_phase(phase,mod,previous,now) if trial else phase
-                print('RC17 startup:', 'baseline (standard timing)' if selected is phase else 'repeat (1.00s pause)',flush=True)
+                print('1.0 startup:', 'baseline (standard timing)' if selected is phase else 'repeat (1.00s pause)',flush=True)
                 phase=selected
             if stream is not None and phase.name in ('position','scan'):
                 if timing_start is not None:
-                    print(f'RC17 preparation to {phase.name}: {now-timing_start:.3f}s',flush=True)
+                    print(f'1.0 preparation to {phase.name}: {now-timing_start:.3f}s',flush=True)
                 return stream.phase(super()._run_phase,phase,*args,**kwargs)
             result=super()._run_phase(phase,*args,**kwargs)
             if phase.name in ('open','load','prep','afe_base') or phase.name.startswith('cal_'):
-                print(f'RC17 {phase.name} elapsed: {time.monotonic()-now:.3f}s',flush=True)
+                print(f'1.0 {phase.name} elapsed: {time.monotonic()-now:.3f}s',flush=True)
             return result
     scanner=Scanner(io)
     # Use a real register read to arm the actual upstream session; do not
@@ -2206,9 +2251,10 @@ def export_window(mod,sweep,ac,mm,width,win,k,count,output,base,*,gamma,rotate,c
         visible,ir=(archive_window if full else profile_crop)(visible,ir,dpi)
         if full:
             framing['dual_sensor'] = True
+            if live is not None and dpi==7200:framing['live_scan']=True
         negative=visible
         if clean:
-            from openfilm_rc17.infrared import clean as correct_dust
+            from openfilm.infrared import clean as correct_dust
             print(f'Frame {k}/{count}: infrared dust correction',flush=True)
             visible=correct_dust(visible,ir)
         print(f'Frame {k}/{count}: converting and saving image',flush=True)
@@ -2638,14 +2684,28 @@ def run_strip(mod,seq,count,output,base,*,gamma,rotate,clean,keep_negative,debug
         seq.stage='upstream dual prepare';scanner.initialize(dpi=dpi,ir=True,prep=True)
         t_prepared=time.perf_counter()
         transport.stage='acquisition';seq.stage='upstream continuous sweep'
-        if plan is not None:
+        if dpi==7200:
+            print('7200 DPI: capturing the strip. Previews and image processing follow the eject attempt.',flush=True)
+        elif plan is not None:
             live=LiveStrip(mod,seq,plan,raw,count,output,base,dpi=dpi,film=film,gamma=gamma,rotate=rotate,
                            clean=clean,keep_negative=keep_negative)
         with raw.open('xb') as f:
+            timing=None
             def sink(data):
+                nonlocal timing
+                if dpi==7200:
+                    if timing is None:
+                        timing=transport.timing=ReadTiming()
+                    entered=time.perf_counter()
                 if f.write(data)!=len(data):raise IOError('Short disk write')
                 if live:live.advance(f)
-            width,meta=acquire_dual_strip(mod,scanner,count,sink,dpi)
+                if timing is not None:
+                    timing.write=max(timing.write,time.perf_counter()-entered)
+            try:
+                width,meta=acquire_dual_strip(mod,scanner,count,sink,dpi)
+            finally:
+                transport.timing=None
+                if timing is not None and timing.n:timing.sample(time.perf_counter())
         t_acquired=time.perf_counter()
         scan_bytes=raw.stat().st_size
         print(f'SWEEP ACQUISITION COMPLETE: {scan_bytes:,} bytes.',flush=True)
@@ -2657,6 +2717,7 @@ def run_strip(mod,seq,count,output,base,*,gamma,rotate,clean,keep_negative,debug
             eject_error=e;print('EJECT NOT VERIFIED; images will still be processed:',e,flush=True)
         t_ejected=time.perf_counter()
         if live:live.finish()
+        if timing is not None:timing.report()
         if job_cancel_requested(seq):
             shutil.rmtree(work)
             if eject_error is not None:
@@ -2671,6 +2732,12 @@ def run_strip(mod,seq,count,output,base,*,gamma,rotate,clean,keep_negative,debug
         if (geom.first,geom.last)!=(1,count):raise RuntimeError('Unexpected aperture range; raw retained')
         (work/'scan.json').write_text(json.dumps(scanner.last_diag,default=str,indent=2),encoding='utf8')
         options={'cancel_check':lambda:job_cancel_requested(seq)} if getattr(seq,'wait_control',None) is not None else {}
+        if dpi==7200 and plan is not None:
+            expected_geom,expected_lines,expected_width=plan
+            if (width!=expected_width or meta['wire_lines']!=expected_lines
+                    or geom.predicted_edges!=expected_geom.predicted_edges):
+                raise RuntimeError('Actual sweep differs from requested geometry; raw retained')
+            print(f'Confirmed slots 1-{count}: {expected_lines} wire lines. Starting deferred image export.',flush=True)
         if live:
             if width!=live.width or meta['wire_lines']!=live.lines or geom.predicted_edges!=live.geom.predicted_edges:
                 raise RuntimeError('Actual sweep differs from requested geometry; inspect published images, raw retained')

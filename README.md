@@ -6,7 +6,7 @@
 
 ## Why I built it
 
-I wanted to spend less time waiting between negatives. Other scanning software I tried on my 135i moved the tray back into position for each frame. OpenFilm reads the selected strip continuously and starts processing earlier frames while the scanner is still reading later ones.
+I wanted to spend less time waiting between negatives. Other scanning software I tried on my 135i moved the tray back into position for each frame. OpenFilm reads the selected strip continuously. At 3600 DPI it can process earlier frames while the scanner reads later ones.
 
 Three four-frame jobs on my Windows PC took **110 to 111 seconds each**, including export, at 3600 DPI with JPEG output and infrared off. That is about 28 seconds per negative.
 
@@ -41,7 +41,8 @@ Darkroom works with photos from any source, including scans from other software 
 | JPEG + Original TIFF | A JPEG and its original negative |
 | JPEG + Positive TIFF | A JPEG and its positive TIFF |
 
-- Choose 600, 1200, 2400, 3600 or 7200 DPI. Six-frame 7200 DPI jobs need more memory and temporary disk space and have limited testing.
+- Choose 600, 1200, 2400, 3600 or 7200 DPI. For everyday scans, start with 3600 DPI.
+- At **7200 DPI** OpenFilm captures the entire strip and attempts ejection before it starts previews and exports. Wait for the saved count before starting another job. Cancelling during capture skips all exports for that strip. Allow at least 12 GB free for six JPEGs and more for TIFFs.
 - Infrared dust cleanup is optional for compatible color negatives and disabled for black-and-white.
 - A new base name starts at 0001 when unused. Check the next filename before scanning.
 - Clicking Cancel does not abort the current movement of the tray (which must complete for technical reasons). It prevents processing additional negatives after clicking. Any currently processed negatives are still saved.

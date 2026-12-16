@@ -299,9 +299,12 @@ def parallel_color(full, limits, r, box, bits, control, pool):
     return dest
 
 
-def export_frame(stem, arr, negative, film, gamma, dpi, fmt, center, span, control, *, dual_sensor=False):
+def export_frame(stem, arr, negative, film, gamma, dpi, fmt, center, span, control, *, dual_sensor=False, live_scan=False):
+    workers = 1 if dpi == 7200 and live_scan else min(4, os.cpu_count() or 1)
+    if dpi == 7200:
+        print(f"7200 DPI export: live={live_scan}, color workers={workers}", flush=True)
     with ThreadPoolExecutor(
-        max_workers=min(4, os.cpu_count() or 1), thread_name_prefix="Color"
+        max_workers=workers, thread_name_prefix="Color"
     ) as pool:
         return _export_frame(stem, arr, negative, film, gamma, dpi, fmt, center, span, control, pool, dual_sensor=dual_sensor)
 
