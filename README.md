@@ -1,5 +1,7 @@
 # <img src="app/OpenFilm.png" width="54" alt=""> OpenFilm 135i
 
+![OpenFilm 135i showing four photographs from a completed 3600 DPI scan](docs/openfilm-135i.webp)
+
 **Scan a strip of 35 mm negatives in one pass.** OpenFilm 135i is a portable Windows app for the Plustek OpticFilm 135i. Load up to six negatives, choose a destination and click **Scan**. OpenFilm finds the individual frames, shows previews, saves numbered photographs and ejects the holder.
 
 [Windows downloads](https://github.com/mogrinz/OpenFilm/releases) · [Quick start](START-HERE.txt) · [Build instructions](BUILD.md) · [MIT license](LICENSE)
